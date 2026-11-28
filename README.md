@@ -1,64 +1,97 @@
-# M3D 
+# M3D
 
-M3D is a C11 3D library with a small C++11 header for move-only handles. Keep the header and shared library from the same release together. It has a CPU renderer and an OpenGL 3.3 core renderer. Both can use meshes created through the public C API, but they use separate material structures and do not have the same feature set.
+M3D is a small 3D graphics library written in C11, with a C API and optional C++11 wrappers
 
-The library does not open a window or read input. Your app owns the window and the event loop. With the CPU renderer you present the framebuffer yourself. With the OpenGL renderer you create the context and give M3D a function resolver.
+It has two renderers, one runs on the CPU and writes to its own framebuffer, the other uses OpenGL 3.3 core and the GLSL shaders included in the library
 
-## What it does
+You handle the window, input and event loop, M3D handles the graphics work
 
-- Builds and edits meshes with positions, normals, UVs and vertex colors
-- Creates cubes, planes, spheres, cylinders, cones and toruses
-- Loads the supported OBJ mesh subset
-- Loads uncompressed BMP and binary PPM images
-- Manages cameras, transforms, materials and simple scenes
-- Rasterizes triangles on the CPU with clipping, perspective-correct interpolation and a depth buffer
-- Uses unlit, Lambert or Cook-Torrance PBR shading on the CPU
-- Uses direct GGX PBR lighting in the CPU and OpenGL renderers
-- Supports albedo, tangent-space normal and ORM maps
-- Supports clearcoat and sheen in both PBR paths
-- Supports one directional light and eight point-light slots
-- Renders a directional shadow map in the CPU renderer
-- Draws lines, rectangles, circles and bitmap text in the CPU renderer
-- Exposes framebuffer pixels and can save BMP or PPM output
+## What is in it
 
-The OpenGL shaders are part of the M3D source and are compiled when a GPU renderer is created. They are not loaded from external shader files. The CPU shadow map and 2D drawing are CPU features. The OpenGL path does not currently provide shadow mapping, text drawing or image-based lighting.
+- Vector and matrix math, transforms and perspective cameras
+- Mesh creation, editing, cloning and merging
+- Built-in cube, plane, sphere, cylinder, cone and torus meshes
+- OBJ mesh loading, with the supported subset listed in the docs
+- BMP and binary PPM image loading
+- Scenes with object names, IDs, transforms, materials and visibility
+- CPU rasterization, clipping, depth buffer, culling, blending and wireframe
+- Unlit, Lambert and direct Cook-Torrance PBR shading on the CPU
+- Direct GGX PBR shading in the OpenGL renderer
+- Albedo, tangent-space normal and ORM maps
+- Clearcoat and sheen material layers
+- One directional light and up to eight point lights
+- Directional shadow maps in the CPU renderer
+- CPU 2D lines, rectangles, circles and bitmap text
+- Framebuffer access, render stats and BMP/PPM output
+- Move-only C++ wrappers for meshes, textures, scenes and the CPU renderer
 
-## Builds
+The two renderers share mesh data, but they do not expose the exact same features, check [rendering.md](docs/rendering.md) before choosing one
 
-There are no build scripts in this repository. The full compile commands are in [docs/build.md](docs/build.md).
+## What it does not do
+
+M3D is a graphics library, not a full game engine
+
+It does not create windows, read keyboard or mouse input, play audio, simulate physics, animate skeletons or import glTF files
+
+The OpenGL renderer does not have shadow maps, 2D drawing or image-based lighting, the CPU renderer has its own limits too
+
+See [limits.md](docs/limits.md) for the full list, including details about supported files
+
+## Build
+
+There are no build scripts in this repository, the commands are kept in one place so you can see exactly what gets compiled
+
+- [Windows and Linux build commands](docs/build.md)
 
 ### Windows x64
 
-Use GCC from MSYS2 UCRT64. Run these commands in **Windows CMD** from the project root.
+Use GCC from MSYS2 UCRT64, open Windows CMD with `C:\msys64\ucrt64\bin` in `PATH`, then run the commands from `docs/build.md`
 
-```cmd
-if not exist .build mkdir .build
-if not exist dist mkdir dist
-gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -fvisibility=hidden -DM3D_BUILD -Iinclude -shared src\core\m3d_core.c src\core\m3d_shapes.c src\graphics\m3d_graphics.c src\graphics\m3d_gpu_gl.c src\assets\m3d_obj.c src\assets\m3d_image.c -Wl,--dynamicbase,--nxcompat -Wl,--out-implib,.build/libm3d.dll.a -static-libgcc -o dist\m3d.dll -lm
-```
-
-The M3D runtime file is `dist\m3d.dll`. The MinGW import library is kept in `.build` only so apps can link to the DLL. It is not another runtime DLL.
+The output is `dist\m3d.dll`, MinGW also creates `.build\libm3d.dll.a` for linking, that import library is not another runtime DLL
 
 ### Linux x86-64
 
-```sh
-mkdir -p .build dist
-gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -fPIC -fvisibility=hidden -DM3D_BUILD -Iinclude -shared src/core/m3d_core.c src/core/m3d_shapes.c src/graphics/m3d_graphics.c src/graphics/m3d_gpu_gl.c src/assets/m3d_obj.c src/assets/m3d_image.c -Wl,--no-undefined -o dist/libm3d.so -lm
+Build with GCC or a compatible C compiler, the output is `dist/libm3d.so`
+
+## Quick start
+
+This example creates a cube and releases it, it uses the public C API
+
+```c
+#include "m3d.h"
+#include <stdio.h>
+
+int main(void) {
+    M3D_Mesh *mesh = NULL;
+    M3D_Status status = m3d_mesh_create_cube(1.0f, &mesh);
+
+    if (status != M3D_OK) {
+        fprintf(stderr, "M3D: %s, %s\n",
+                m3d_status_string(status),
+                m3d_get_last_error());
+        return 1;
+    }
+
+    printf("M3D %s, cube created\n", m3d_version_string());
+
+    m3d_mesh_destroy(mesh);
+    return 0;
+}
 ```
 
-The output is `dist/libm3d.so`.
+A create or load function gives you a handle, keep it while you use it and destroy it with the matching function when you are done
 
-## The examples
+## Examples
 
-`examples/demo_c.c` is a full C example. It creates a floor, cube, sphere and torus. It uploads an albedo map and a tangent-space normal map. It sets PBR materials and lights. Then it renders a 512 by 512 directional shadow map, draws a small HUD and saves `m3d_c_demo.bmp`.
+`examples/demo_c.c` builds a small scene with a floor, cube, sphere and torus, then renders it with CPU PBR, texture maps, lights, a directional shadow map and a 2D HUD
 
-`examples/demo_cpp.cpp` builds a similar scene through the move-only wrappers in `m3d.hpp`. The wrappers release their C handles when they leave scope. It saves `m3d_cpp_demo.bmp`.
+`examples/demo_cpp.cpp` builds a similar scene using the C++ wrappers, which release their handles automatically when they leave scope
 
-Both examples print what they rendered and where they saved the image. See [docs/build.md](docs/build.md) for commands to compile and run them.
+Both examples save a BMP image, the build and run commands are in [build.md](docs/build.md)
 
 ## Screenshots
 
-These are renders made with M3D.
+These are renders made with M3D
 
 <p align="center">
   <img src="screenshots/stairwell_01.png" width="49%" alt="M3D stairwell render from above">
@@ -76,16 +109,20 @@ These are renders made with M3D.
 ## Docs
 
 - [API reference](docs/api-reference.md)
-- [Build and link commands](docs/build.md)
+- [Build and link](docs/build.md)
 - [Rendering and shaders](docs/rendering.md)
-- [Meshes and image formats](docs/formats.md)
+- [Mesh and image formats](docs/formats.md)
 - [Memory and ownership](docs/ownership.md)
 - [Limits and unsupported features](docs/limits.md)
 
-## Current scope
+## Small notes
 
-M3D is a graphics library, not a complete game engine. It has no window manager, input system, audio engine, physics engine, animation system, glTF importer or asset database. The OBJ and image loaders only accept the formats listed in the docs.
+- Keep `m3d.h` and the shared library from the same release together
+- The C API is the main API, the C++ header only wraps a few resource handles
+- The CPU and GPU materials are separate structs, do not mix their texture pointers
+- The host application owns the window and, when using OpenGL, the GL context
+- Check every returned `M3D_Status`, the detailed error text is available through `m3d_get_last_error()`
 
-The CPU PBR renderer uses direct lighting and an ambient approximation. The OpenGL renderer uses its own GLSL 3.30 direct-lighting path. Neither renderer has image-based lighting or a BRDF lookup texture. The OpenGL renderer needs a current host-owned OpenGL 3.3 core context.
+The source has been built and exercised on Linux with GCC and Clang, and the embedded OpenGL shader has been compiled and drawn through a Mesa OpenGL 3.3 core context
 
-The source has been built and exercised on Linux with GCC and Clang. The OpenGL shader was compiled and drawn through a Mesa OpenGL 3.3 core context. The Windows command targets MSYS2 UCRT64 and still needs a native Windows build to certify that platform.
+The Windows build command targets MSYS2 UCRT64, a native Windows build is still needed to certify that platform
