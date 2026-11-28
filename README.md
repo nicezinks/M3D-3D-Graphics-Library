@@ -1,6 +1,6 @@
 # M3D 
 
-M3Dis a C11 3D library with a small C++11 header for move-only handles. Keep the header and shared library from the same release together. It has a CPU renderer and an OpenGL 3.3 core renderer. Both can use meshes created through the public C API, but they use separate material structures and do not have the same feature set.
+M3D is a C11 3D library with a small C++11 header for move-only handles. Keep the header and shared library from the same release together. It has a CPU renderer and an OpenGL 3.3 core renderer. Both can use meshes created through the public C API, but they use separate material structures and do not have the same feature set.
 
 The library does not open a window or read input. Your app owns the window and the event loop. With the CPU renderer you present the framebuffer yourself. With the OpenGL renderer you create the context and give M3D a function resolver.
 
