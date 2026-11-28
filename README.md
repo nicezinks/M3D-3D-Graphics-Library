@@ -37,6 +37,12 @@ The OpenGL renderer does not have shadow maps, 2D drawing or image-based lightin
 
 See [limits.md](docs/limits.md) for the full list, including details about supported files
 
+## Current development
+
+M3D is still a work in progress. The current codebase is focused on the rendering layer and the systems around it: mesh generation and loading, scenes, materials, textures, CPU rasterization, PBR shading, lighting, directional shadows and the OpenGL 3.3 renderer
+
+The C API is the main interface, while `m3d.hpp` provides wrappers for selected resource types. Window creation, input and the application event loop remain the responsibility of the program using M3D
+
 ## Build
 
 There are no build scripts in this repository, the commands are kept in one place so you can see exactly what gets compiled
@@ -91,7 +97,25 @@ Both examples save a BMP image, the build and run commands are in [build.md](doc
 
 ## Screenshots
 
-These are renders made with M3D
+The five captures below were rendered directly with M3D's CPU renderer through the library API. They show features that are implemented in this repository, not mockups or renders from another 3D tool
+
+These images show the CPU path only. The OpenGL 3.3 renderer is a separate path with a different feature set, see [rendering.md](docs/rendering.md) for the differences
+
+<p align="center">
+  <img src="screenshots/cpu_pbr_c.png" width="49%" alt="M3D C example using CPU PBR shading, textures and lighting">
+  <img src="screenshots/cpu_pbr_cpp.png" width="49%" alt="M3D C++ wrapper example rendered with the CPU renderer">
+</p>
+<p align="center">
+  <img src="screenshots/cpu_wireframe.png" width="49%" alt="M3D CPU renderer in wireframe mode">
+  <img src="screenshots/pbr_material_study.png" width="49%" alt="M3D PBR material study showing different roughness and metallic values">
+</p>
+<p align="center">
+  <img src="screenshots/procedural_geometry.png" width="49%" alt="M3D generated cube, sphere, cylinder, cone and torus with a textured floor">
+</p>
+
+The C example shows PBR shading with albedo and normal maps, directional and point lighting, a directional shadow map and a 2D overlay. The C++ example demonstrates the wrapper API, while the other captures show wireframe rendering, material parameters and procedural mesh creation
+
+### Earlier scene samples
 
 <p align="center">
   <img src="screenshots/stairwell_01.png" width="49%" alt="M3D stairwell render from above">
