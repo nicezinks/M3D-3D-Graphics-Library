@@ -1,7 +1,3 @@
-# Build and link
-
-M3D is built directly from its C files. There are no build scripts in the repository. Run the commands from the project root.
-
 ## Windows x64 with MinGW
 
 Install GCC from MSYS2 UCRT64 if it is not already installed.
