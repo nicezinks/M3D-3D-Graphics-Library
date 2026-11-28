@@ -23,7 +23,7 @@ The library does not open a window or read input. Your app owns the window and t
 
 The OpenGL shaders are part of the M3D source and are compiled when a GPU renderer is created. They are not loaded from external shader files. The CPU shadow map and 2D drawing are CPU features. The OpenGL path does not currently provide shadow mapping, text drawing or image-based lighting.
 
-## Build
+## Builds
 
 There are no build scripts in this repository. The full compile commands are in [docs/build.md](docs/build.md).
 
