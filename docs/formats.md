@@ -17,7 +17,7 @@ A vertex contains position, normal, UV coordinates and RGBA color. `m3d_mesh_cre
 
 `m3d_mesh_clone` copies a mesh. `m3d_mesh_merge` combines two meshes into a new mesh. `m3d_mesh_validate` checks the mesh data before it is used.
 
-## OBJ input
+## OBJ inputs
 
 `m3d_mesh_load_obj` reads OBJ files with:
 
